@@ -1,0 +1,100 @@
+\section{Examples}
+\label{sec:appendix}
+
+% STATUS: skeleton. Each example states: f, c, the box, the initial grid, the number of refinement steps,
+% p and tol, the number of evaluations, and the sensitivity of the reported quantity to one more step.
+
+\subsection{Several constraints: scalar minimum versus vector}
+\label{sec:app_constraints}
+
+% PLAN: two-sphere constraints with box walls; the same feasible region given as min(c_1, c_2) and as (c_1, c_2);
+%   zig-zag versus pinned edge and the behaviour at the corner where both constraints are active (Section 5.2).
+% TODO(measure): distance of the boundary points from the exact boundary for both formulations.
+
+\begin{figure}[t]
+  \centering
+  % SOURCE: figures/src/figA1_constraints_min_vs_vector.jl
+  \figplaceholder{45mm}{Fig.~A1 placeholder: scalar \texttt{min} versus vector of constraints}
+  \caption{Several constraints given as one scalar minimum and as a vector: end of the manifold at the constraint boundaries and at their intersection.}
+  \label{fig:app_constraints}
+\end{figure}
+
+\subsection{Delay stability chart with two delays}
+\label{sec:app_delay}
+
+% PLAN: characteristic equation of a system with two delays; (i) boundary curves from Re D = 0, Im D = 0 in
+%   (p_1, p_2, omega); (ii) the stable region as a constraint-only problem with islands (Section 5.3), with the
+%   function value taken from an eigenvalue computation; optional: number of unstable roots per region by the
+%   argument principle on a coarse grid.
+% TODO(measure): evaluations and time, uniform versus adaptive; timings quoted in the plan are to be re-measured.
+
+\begin{figure}[t]
+  \centering
+  % SOURCE: figures/src/figA2_two_delay_stability.jl
+  \figplaceholder{45mm}{Fig.~A2 placeholder: two-delay stability chart, stable region with islands}
+  \caption{Stability chart of a system with two delays: stability boundaries and the stable region computed as a constraint-only problem.}
+  \label{fig:app_delay}
+\end{figure}
+
+\subsection{Degenerate function with points, lines and surfaces}
+\label{sec:app_degenerate}
+
+% PLAN: one function whose zero set contains components of different dimension; which components are found by
+%   order 0 and order 1, and the role of the neighbour check.
+
+\begin{figure}[t]
+  \centering
+  % SOURCE: figures/src/figA3_degenerate_mixed_dimension.jl
+  \figplaceholder{45mm}{Fig.~A3 placeholder: zero set with points, lines and surfaces}
+  \caption{A degenerate function whose zero set consists of isolated points, curves and surfaces.}
+  \label{fig:app_degenerate}
+\end{figure}
+
+\subsection{Branching and sharp corners}
+\label{sec:app_branching}
+
+% PLAN: x y = 0 type crossing and lemniscate (rank-deficient fit at the branch point, Section 3.2); |x| - y
+%   (sharp corner); classic connection versus in-cube reconstruction.
+
+\begin{figure}[t]
+  \centering
+  % SOURCE: figures/src/figA4_branching_sharp_corner.jl
+  \figplaceholder{45mm}{Fig.~A4 placeholder: branching point and sharp corner}
+  \caption{Branching point and sharp corner: bracketing n-cubes, points and reconstructed segments.}
+  \label{fig:app_branching}
+\end{figure}
+
+\subsection{Non-smooth, fractal, noisy and eigenvalue-based functions}
+\label{sec:app_blackbox}
+
+% PLAN: one dense panel figure: Mandelbrot set boundary (fractal, running dimension of Section 9.3); a function
+%   with additive noise (band of bracketing n-cubes of the width of the noise); an eigenvalue-based function;
+%   a function with a pole and with a floor() jump (sign change without root, and its filtering, Section 2.1).
+
+\begin{figure}[t]
+  \centering
+  % SOURCE: figures/src/figA5_blackbox_panel.jl
+  \figplaceholder{45mm}{Fig.~A5 placeholder: fractal, noisy, eigenvalue-based and discontinuous functions}
+  \caption{Black-box functions: fractal boundary, noisy function, eigenvalue-based function, and a function with a pole and a jump.}
+  \label{fig:app_blackbox}
+\end{figure}
+
+\subsection{Pure box continuation}
+\label{sec:app_boxcont}
+
+% PLAN: the algorithm started from one bracketing n-cube with the sign-change-face neighbourhood and no
+%   refinement (Section 4.4); evaluated points compared with the full-grid start.
+
+\begin{figure}[t]
+  \centering
+  % SOURCE: figures/src/figA6_pure_box_continuation.jl
+  \figplaceholder{45mm}{Fig.~A6 placeholder: box continuation from a single n-cube}
+  \caption{Zeroth-order box continuation from a single bracketing n-cube: evaluated points and visited n-cubes.}
+  \label{fig:app_boxcont}
+\end{figure}
+
+\subsection{Code listing and package metadata}
+\label{sec:app_code}
+
+% PLAN: complete script of one example; table with package name, version, repository URL, licence, Julia version,
+%   dependencies, and the commit that produced the figures.

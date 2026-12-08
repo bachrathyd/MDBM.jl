@@ -1,0 +1,14 @@
+% No numerical results here until the experiments of Sections 7--9 are done.
+The multi-dimensional bisection method (MDBM) computes the solution set of $\neqn$ nonlinear equations in $\npar \ge \neqn$ parameters inside a prescribed box: points, curves or surfaces, including all disconnected components that the initial grid resolves.
+It uses function values only, on the corners of recursively halved $\npar$-cubes, so the function may be the result of an iteration, an eigenvalue computation or a measurement.
+The method has been in use for more than a decade on the basis of a short description that contains no formulas.
+This paper gives the complete formulation.
+The linear fit on the $2^{\npar}$ corners of an $\npar$-cube is derived in closed form: the columns of the design matrix on $[-1,1]^{\npar}$ are orthogonal, so its pseudoinverse is its transpose divided by $2^{\npar}$, and the solution point closest to the cube centre, the gradients and the acceptance test follow explicitly.
+The neighbour continuation strategies and the treatment of inequality constraints, in which an active constraint is added to the equations so that the manifold ends on the constraint boundary, are specified.
+Two extensions are introduced.
+First, an adaptive refinement with $\npar$-cubes of mixed size, driven by error indicators that need no additional function evaluation.
+Second, a simplicial reconstruction of the manifold inside each $\npar$-cube from the same linear fit applied to its faces, which does not rely on the neighbour graph and therefore remains valid for mixed sizes.
+A running box-counting dimension of the evaluated points predicts the cost of the next refinement step.
+The method detects sign changes, not roots; discontinuities and poles are therefore detected as well.
+% TODO(measure): one sentence with the measured saving of the adaptive refinement and one with the accuracy of the time prediction.
+The implementation is an open-source Julia package.

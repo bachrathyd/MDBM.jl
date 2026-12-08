@@ -1,0 +1,111 @@
+\section{Problem statement and baseline algorithm}
+\label{sec:problem}
+
+\subsection{Solution set}
+\label{sec:problem_set}
+
+Let $\vf:\R^{\npar}\to\R^{\neqn}$ with $0\le\neqn\le\npar$ be the equations and $\vc:\R^{\npar}\to\R^{\ncon}$, $\ncon\ge 0$, the constraints.
+The set to be computed is
+\begin{equation}
+  \sol = \left\{ \vx\in\dom \;:\; \vf(\vx)=\vzero,\;\; \vc(\vx)\ge\vzero \right\},
+  \qquad
+  \dom = \prod_{j=1}^{\npar}\left[x_j^{\min},x_j^{\max}\right],
+  \label{eq:solset}
+\end{equation}
+where the inequality is meant component-wise.
+If $\vf$ is continuously differentiable and its Jacobian has rank $\neqn$ on $\sol$, then $\sol$ is a manifold of dimension
+\begin{equation}
+  \ddim = \npar-\neqn
+\end{equation}
+with boundary on $c_l=0$.
+This assumption is used only to name the dimension of the result; the algorithm does not rely on it.
+The cases $\neqn=0$ (a region bounded by constraints, Section~\ref{sec:constraints_only}) and $\ddim=0$ (isolated points) are included.
+
+The algorithm uses the values of $\vf$ and $\vc$ at grid points and nothing else.
+An n-cube is retained on the basis of its corner values: where every component changes sign between the corners, or where the zero of the linear fit of the corner values lies in or near the n-cube (Section~\ref{sec:interp}).
+The method therefore detects sign changes, not roots.
+A sign change of a continuous function implies a root; a sign change across a jump or across a pole does not, and such places are retained in the same way.
+They can be separated afterwards by the corner values: under the assumption that $\vf$ is Lipschitz continuous near a root, $\abs{f_i}$ on the corners of a retained n-cube decreases in proportion to the cube size, whereas it stays bounded away from zero at a jump and grows at a pole.
+
+\subsection{Grid, n-cubes and local coordinates}
+\label{sec:problem_grid}
+
+Each parameter $x_j$ is given by an initial vector of ticks $x_j^{(1)},\dots,x_j^{(N_j)}$, monotone but not necessarily equidistant.
+An n-cube is the Cartesian product of one interval per parameter.
+It is stored by two integer vectors on the current tick vectors: the index $\bm{i}\in\mathbb{N}^{\npar}$ of its lowest corner and its size $\bm{s}\in\mathbb{N}^{\npar}$, so that in direction $j$ it spans the ticks $i_j,\dots,i_j+s_j$.
+Its edge lengths and centre are
+\begin{equation}
+  h_j = x_j^{(i_j+s_j)}-x_j^{(i_j)}, \qquad
+  x_{\mathrm{c},j} = \tfrac12\left(x_j^{(i_j)}+x_j^{(i_j+s_j)}\right), \qquad j=1,\dots,\npar ,
+\end{equation}
+and the local coordinate $\vxi\in[-1,1]^{\npar}$ is defined by
+\begin{equation}
+  \vx = \vxc + \tfrac12\,\mH\,\vxi, \qquad \mH=\diag(h_1,\dots,h_{\npar}).
+  \label{eq:xi_map}
+\end{equation}
+The $\ncorn$ corners of the n-cube are the points $\vxi^{(\alpha)}\in\{-1,1\}^{\npar}$, $\alpha=1,\dots,\ncorn$.
+A refinement in direction $j$ inserts the midpoint between neighbouring ticks and halves the n-cube; after $r$ refinements in every direction an initial n-cube of edge $h_j^{(0)}$ has become $2^{r\npar}$ n-cubes of edge
+\begin{equation}
+  h_j^{(r)} = 2^{-r}\,h_j^{(0)} .
+\end{equation}
+The integer description makes the corner points of neighbouring n-cubes identical grid points, which is what allows the function values to be stored and reused (Section~\ref{sec:implementation}).
+
+\subsection{Baseline algorithm}
+\label{sec:problem_loop}
+
+An n-cube that is retained by the selection rule of Section~\ref{sec:interp} is called a \emph{bracketing n-cube}.
+The baseline algorithm of \cite{Bachrathy2012} with uniform refinement is:
+\begin{enumerate}
+  \item \emph{Initialise.} Every cell of the initial grid is an n-cube.
+  \item \emph{Evaluate.} Compute $\vf$ and $\vc$ at those corners of the current n-cubes where they are not yet stored.
+  \item \emph{Select.} Keep the bracketing n-cubes; for each of them store the interpolated point $\vxistar$ and the fitted gradients (Section~\ref{sec:interp}).
+  \item \emph{Refine.} Halve every bracketing n-cube in every direction ($2^{\npar}$ children each). Repeat steps 2--4 for the prescribed number $r_{\max}$ of refinements.
+  \item \emph{Neighbour check.} Test the neighbours of the bracketing n-cubes, add those that are bracketing, and repeat on the newly added ones until none is found (Section~\ref{sec:neighbours}).
+  \item \emph{Output.} The points $\vxstar$, the gradients, and their connection into line segments or simplices (Sections~\ref{sec:connection} and \ref{sec:reconstruction}).
+\end{enumerate}
+The initial grid determines which components of $\sol$ can be found: a closed component that lies inside one initial n-cube without producing a sign change on its corners is not detected.
+The neighbour check recovers the pieces that were dropped by the selection in step~3 at a coarse level, provided that they are connected to a detected piece.
+Fig.~\ref{fig:flow} shows the evaluated points and the bracketing n-cubes of three refinements.
+The notation is listed in Table~\ref{tab:notation}.
+
+\begin{figure}[t]
+  \centering
+  % SOURCE: figures/src/fig02_algorithm_flow.jl
+  \figplaceholder{55mm}{Fig.~2 placeholder: evaluated points and bracketing n-cubes on a 2D example, three refinements}
+  \caption{Algorithm flow on a two-parameter example ($\npar=2$, $\neqn=1$): evaluated points and bracketing n-cubes after the initial grid and after each of three refinements.}
+  \label{fig:flow}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \caption{Notation.}
+  \label{tab:notation}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Symbol & Meaning \\
+    \midrule
+    $\npar$, $\neqn$, $\ncon$ & number of parameters, equations, constraints \\
+    $\ddim=\npar-\neqn$ & dimension of the solution set \\
+    $\vx\in\R^{\npar}$, $\dom$ & parameter vector, examined box \\
+    $\vf(\vx)\in\R^{\neqn}$, $\vc(\vx)\in\R^{\ncon}$ & equations, constraints ($\vc\ge\vzero$ is feasible) \\
+    $\sol$ & solution set, Eq.~\eqref{eq:solset} \\
+    $\bm{i}$, $\bm{s}$ & integer corner index and integer size of an n-cube \\
+    $\vxc$, $\vh$, $\mH=\diag(\vh)$ & centre and edge lengths of an n-cube \\
+    $h$ & cube size where one number suffices ($h_j^{(r)}=2^{-r}h_j^{(0)}$) \\
+    $\vxi\in[-1,1]^{\npar}$ & local coordinate, $\vx=\vxc+\tfrac12\mH\vxi$ \\
+    $\vxi^{(\alpha)}$, $\alpha=1,\dots,\ncorn$ & corners of the n-cube, $\vxi^{(\alpha)}\in\{-1,1\}^{\npar}$ \\
+    $\mT\in\R^{\ncorn\times(\npar+1)}$ & design matrix of the linear fit \\
+    $\vphi_i\in\R^{\ncorn}$ & values of $f_i$ at the corners \\
+    $\fbar_i$, $\vg_i\in\R^{\npar}$ & mean value and gradient (in $\vxi$) of the fit of $f_i$ \\
+    $\mG=[\vg_1\,\cdots\,\vg_{\neqn}]$ & $\npar\times\neqn$ matrix of fitted gradients \\
+    $\vxistar$, $\vxstar$ & interpolated solution point, local and physical \\
+    $\man$ & fitted linear manifold of an n-cube \\
+    $p$, $\tol$ & norm exponent and tolerance of the acceptance test \\
+    $\nact$ & number of constraints active in an n-cube \\
+    $r$ & index of the refinement step \\
+    $N_r$, $t_r$ & number of n-cubes (or evaluated points) and run time at step $r$ \\
+    $\Dhat_r$ & running box-counting dimension \\
+    \bottomrule
+  \end{tabular}
+\end{table}

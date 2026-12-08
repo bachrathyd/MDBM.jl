@@ -1,0 +1,65 @@
+\documentclass[preprint,review,12pt]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{lineno}
+\usepackage[hidelinks]{hyperref}
+
+\input{macros}
+\emergencystretch=3em
+
+\journal{Advances in Engineering Software}
+\bibliographystyle{elsarticle-num}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Adaptive multi-dimensional bisection method for implicitly defined manifolds of black-box functions}
+
+\author{Daniel Bachrathy}
+% TODO: e-mail address of the author
+% \ead{}
+
+\affiliation{organization={Department of Applied Mechanics, Faculty of Mechanical Engineering, Budapest University of Technology and Economics},
+            addressline={M\H{u}egyetem rkp. 3},
+            city={Budapest},
+            postcode={H-1111},
+            country={Hungary}}
+
+\begin{abstract}
+\input{sections/00_abstract}
+\end{abstract}
+
+\begin{keyword}
+multi-dimensional bisection method \sep implicit manifold \sep black-box function \sep adaptive refinement \sep bracketing n-cube \sep stability chart
+\end{keyword}
+
+\end{frontmatter}
+
+\linenumbers
+
+\input{sections/01_introduction}
+\input{sections/02_problem_statement}
+\input{sections/03_interpolation}
+\input{sections/04_neighbours}
+\input{sections/05_constraints}
+\input{sections/06_connection}
+\input{sections/07_adaptive_refinement}
+\input{sections/08_reconstruction}
+\input{sections/09_implementation}
+\input{sections/10_conclusions}
+
+\section*{Acknowledgement}
+This research was supported by the Hungarian Scientific Research Fund (NKFIH-AG-152125).
+
+\appendix
+\input{sections/appendix}
+
+\bibliography{references}
+
+\end{document}

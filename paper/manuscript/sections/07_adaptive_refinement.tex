@@ -1,0 +1,167 @@
+\section{Adaptive refinement}
+\label{sec:adaptive}
+
+% STATUS: skeleton. Definitions fixed by the plan and by the present code are written out.
+% No results, numbers or recommendations are stated before the experiments of phase P5 are done.
+
+% PLAN (section lead): uniform refinement halves every bracketing n-cube; where the manifold is nearly flat the
+%   linear model is already accurate and the refinement only adds evaluations. State the goal: equal error
+%   everywhere at the smallest number of evaluations, with an error estimate that costs no extra evaluation.
+
+\subsection{Mixed-size n-cubes}
+\label{sec:adaptive_mixed}
+
+% PLAN: integer description (corner index i, size s) on the finest tick vector; refining a subset of the n-cubes;
+%   tick doubling only when an n-cube of size 1 has to be halved (i <- 2(i-1)+1, s <- 2s for all n-cubes);
+%   planned replacement by a fixed virtual grid (initial cell index times 2^Lmax), see plan Section 7.
+% PLAN: what a child inherits from its parent, and why (reference point of indicator (a), start of the fit).
+
+When an n-cube is halved in direction $j$, the interpolated point $\vxi^{*}_{\mathrm{p}}$ of the parent is expressed in the local coordinate of each child and stored with it,
+\begin{equation}
+  \xi^{(\mathrm{c})}_{\mathrm{p},j} = 2\,\xi^{*}_{\mathrm{p},j}+1 \quad\text{(lower child)}, \qquad
+  \xi^{(\mathrm{c})}_{\mathrm{p},j} = 2\,\xi^{*}_{\mathrm{p},j}-1 \quad\text{(upper child)},
+  \label{eq:parent_point}
+\end{equation}
+while the coordinates in the directions that are not halved are unchanged.
+The point $\vxi^{(\mathrm{c})}_{\mathrm{p}}$ may lie outside the child.
+% CODE: refinencubes!(ncubes, indices, directions): parentmidpointposinterp[dir] = 2 p[dir] + 1, upper child: - 2.
+
+\subsection{Error indicators}
+\label{sec:adaptive_indicators}
+
+% PLAN: four indicators, each with its geometric meaning, its cost and its failure mode (Fig. 9).
+%   The comparison and the choice of the default come from the experiments; nothing is concluded here yet.
+
+\paragraph{(a) Parent--child indicator}
+The error of an n-cube is the distance of its parent's interpolated point from the manifold fitted in the n-cube itself.
+With the fitted manifold of the child, $\man_{\mathrm{c}}=\{\vxi:\mG_{\mathrm{c}}^{\T}(\vxi-\vxi^{*}_{\mathrm{c}})=\vzero\}$, and the orthogonal projector onto its normal space,
+\begin{equation}
+  \mPi_{\mathrm{c}} = \mG_{\mathrm{c}}\left(\mG_{\mathrm{c}}^{\T}\mG_{\mathrm{c}}\right)^{-1}\mG_{\mathrm{c}}^{\T} ,
+\end{equation}
+the error vector in the local coordinate of the child is
+\begin{equation}
+  \ve_{\mathrm{a}} = \mPi_{\mathrm{c}}\left(\vxi^{(\mathrm{c})}_{\mathrm{p}}-\vxi^{*}_{\mathrm{c}}\right)
+  = \mG_{\mathrm{c}}\left(\mG_{\mathrm{c}}^{\T}\mG_{\mathrm{c}}\right)^{-1}\left(\vfbar_{\mathrm{c}}+\mG_{\mathrm{c}}^{\T}\vxi^{(\mathrm{c})}_{\mathrm{p}}\right) ,
+  \label{eq:err_parent_child}
+\end{equation}
+where the second form follows from~\eqref{eq:xistar}; it is the value of the child's linear model at the parent's point, mapped back by the pseudoinverse of $\mG_{\mathrm{c}}^{\T}$.
+The scalar indicator is $\eta_{\mathrm{a}}=\norm{\tfrac12\mH_{\mathrm{c}}\,\ve_{\mathrm{a}}}$ in physical units.
+It needs no function value beyond those used by the two fits.
+% CODE: ncube_error_vector! computes Pi_c (xi_p - xi_c*) with G \ (.), columns with ||g|| < 1000 eps removed.
+% CODE: getscaled_local_point multiplies by (x_lo - x_hi) = -h, not by h/2: the code value is twice eta_a (sign irrelevant
+%   under the norm). The projection is orthogonal in xi, not in x; the two differ if the edge lengths h_j differ.
+% PLAN: failure mode: a set-up that is symmetric about the parent's point (e.g. a circle on a grid symmetric about
+%   its centre) makes the parent's point lie on the children's fitted manifolds; the indicator is zero although the
+%   error is not. Figure 9 shows this case.
+% TODO(measure): correlation of eta_a with the true error on problems with known solution.
+
+\paragraph{(b) Corner residual of the linear fit}
+The residual of the fit~\eqref{eq:lsq} is available from~\eqref{eq:residual_parseval} without any further function value.
+Normalised by the gradient it has the dimension of a squared distance in $\vxi$,
+\begin{equation}
+  \eta_{\mathrm{b},i}^2 = \frac{\norm{\mT\vtheta_i-\vphi_i}_2^2}{\norm{\vg_i}_2^2}
+  = \frac{\norm{\vphi_i}_2^2-\ncorn\left(\fbar_i^{\,2}+\norm{\vg_i}_2^2\right)}{\norm{\vg_i}_2^2} .
+  \label{eq:err_residual}
+\end{equation}
+What this indicator can see follows from the quadratic model~\eqref{eq:quadmodel}.
+At every corner $\xi_j^2=1$, so on the corners
+\begin{equation}
+  a_i+\bm{b}_i^{\T}\vxi+\tfrac12\vxi^{\T}\bm{Q}_i\vxi
+  = \underbrace{a_i+\tfrac12\tr\bm{Q}_i}_{\displaystyle\fbar_i}
+  + \underbrace{\bm{b}_i^{\T}}_{\displaystyle\vg_i^{\T}}\vxi
+  + \sum_{j<l}Q_{i,jl}\,\xi_j\xi_l ,
+\end{equation}
+and by the orthogonality of the products $\xi_j\xi_l$ on the corners
+\begin{equation}
+  \norm{\mT\vtheta_i-\vphi_i}_2^2 = \ncorn\sum_{j<l}Q_{i,jl}^{\,2} .
+  \label{eq:residual_mixed}
+\end{equation}
+The residual measures the mixed second derivatives only.
+The pure terms $Q_{i,jj}$ are absorbed into the constant $\fbar_i$: they shift the fitted manifold by $\tfrac12\tr\bm{Q}_i$ without leaving a trace in the residual.
+The indicator is blind to curvature aligned with the parameter axes.
+% PLAN: geometric illustration in Fig. 9; example f = x^2 + y^2 - R^2 (Q diagonal, residual zero in every n-cube).
+% TODO(measure): how often axis-aligned curvature dominates on the test set.
+
+\paragraph{(c) Neighbour consistency}
+% PLAN: distance of the point of n-cube a from the fitted manifolds of its neighbours b in N(a),
+%   eta_c(a) = max_b dist(x*_a, M_b), or the angle between the fitted normals for m = 1;
+%   needs the neighbour query of Section 9 and a neighbourhood whose extent is proportional to the cube size
+%   (mixed sizes). Failure mode: isolated n-cubes and ends of the manifold have no neighbour.
+% CODE: an inactive branch of refine! computes this with an O(N^2) overlap scan.
+% TODO(measure): added value over (a) and (b) versus the cost of the neighbour queries.
+
+\paragraph{(d) Curvature from the halo stencil}
+% PLAN: estimate Q from the 4^n stencil of Section 3.4 and predict the error of the linear model directly;
+%   the stencil is in general not completely evaluated around an n-cube, so the estimate is under-determined
+%   unless extra points are computed.
+
+% PLAN (closing paragraph): which combination is robust (candidates: max of (a) and (b), optionally (c)).
+%   To be written from the experiments only.
+
+\begin{figure}[t]
+  \centering
+  % SOURCE: figures/src/fig09_error_indicators.jl
+  \figplaceholder{55mm}{Fig.~9 placeholder: error indicators (a)--(c) and the symmetric failure case}
+  \caption{Geometric meaning of the error indicators: (a) distance of the parent's point from the child's fitted manifold; (b) corner residual of the linear fit; (c) distance of a point from the fitted manifolds of the neighbouring n-cubes. Bottom: a symmetric configuration in which indicator (a) vanishes.}
+  \label{fig:indicators}
+\end{figure}
+
+\subsection{Selection rule}
+\label{sec:adaptive_selection}
+
+% PLAN: refine a fraction of the n-cubes in each step instead of everything above a tolerance; an interrupted
+%   run then still has a balanced error distribution. Show the error histograms step by step (Fig. 10).
+
+Let $\eta_a$, $a=1,\dots,N$, be the indicators of the current n-cubes, $\eta_{\min}$, $\eta_{\max}$ and $\bar\eta$ their minimum, maximum and mean, and $\eta_{\mathrm{abs}}$ an absolute tolerance below which no n-cube is refined.
+The n-cubes with $\eta_a\ge\max(\tau,\eta_{\mathrm{abs}})$ are refined, where the threshold $\tau$ is one of
+\begin{align}
+  \text{by count:}\quad & \tau = \eta_{(\lceil \rho N\rceil)} \ \text{(the $\lceil\rho N\rceil$th largest indicator, $0<\rho\le1$)}, \label{eq:sel_count}\\
+  \text{min--max:}\quad & \tau = \rho\,\eta_{\min}+(1-\rho)\,\eta_{\max} , \label{eq:sel_minmax}\\
+  \text{mean--max:}\quad & \tau = \rho\,\bar\eta+(1-\rho)\,\eta_{\max} . \label{eq:sel_meanmax}
+\end{align}
+With $\rho=\tfrac12$ these are the worst half, the midpoint of the minimum and the maximum, and the midpoint of the mean and the maximum; $\rho=1$ in~\eqref{eq:sel_count} or~\eqref{eq:sel_minmax} is the uniform refinement.
+% CODE: refine!(...; refinementratio = rho, abstol): active branch is (min-max), inactive branch is (by count).
+% TODO(measure): histograms under the three rules; evaluations to reach a given maximum error.
+
+\begin{figure}[t]
+  \centering
+  % SOURCE: figures/src/fig10_selection_histograms.jl
+  \figplaceholder{50mm}{Fig.~10 placeholder: error histograms under the three selection rules}
+  \caption{Histograms of the error indicator after successive refinement steps for the selection rules~\eqref{eq:sel_count}--\eqref{eq:sel_meanmax}.}
+  \label{fig:histograms}
+\end{figure}
+
+\subsection{Level balancing}
+\label{sec:adaptive_balance}
+
+% PLAN: local rule: n-cubes that touch each other differ by at most L_loc levels (2:1 rule for L_loc = 1),
+%   s_j(a) <= 2^{L_loc} s_j(b) for all touching a, b and all directions j;
+%   global rule: max_a s_j(a) <= 2^{L_glob} min_a s_j(a).
+%   Enforced by refining the larger n-cube, iterated until no violation remains.
+% PLAN: cost argument: the n-cubes refined by balancing are large, hence few; count of added evaluations.
+% CODE: cube_unify!(...; local_max_diff_level, global_max_diff_level) with an O(N^2) overlap scan; to be replaced.
+% TODO(measure): evaluations added by balancing as a fraction of the total.
+
+\subsection{Neighbour check with mixed sizes}
+\label{sec:adaptive_neighbours}
+
+% PLAN: candidates of an n-cube of size s across a face: one n-cube of the same size; overlap test instead of
+%   equality test against the examined n-cubes; candidate inside a larger examined n-cube; candidate covering
+%   smaller examined n-cubes; interplay with the balancing rule.
+% CODE: checkneighbour! uses is_overlapping (linear scan).
+
+\subsection{Results}
+\label{sec:adaptive_results}
+
+% PLAN: evaluations and run time versus achieved maximum and mean error, uniform versus adaptive, on 3-4 test
+%   problems (circle/sphere with known error, transcendental curve, delay characteristic equation, constraint-only
+%   region). Report initial grid, number of steps, p, tol, rho, and the sensitivity to one more step.
+% TODO(measure): everything in this subsection.
+
+\begin{figure}[t]
+  \centering
+  % SOURCE: figures/src/fig11_adaptive_vs_uniform.jl
+  \figplaceholder{55mm}{Fig.~11 placeholder: adaptive versus uniform mesh; cost--error curves}
+  \caption{Adaptive versus uniform refinement: n-cubes of the final mesh, and error as a function of the number of function evaluations for both strategies.}
+  \label{fig:adaptive}
+\end{figure}

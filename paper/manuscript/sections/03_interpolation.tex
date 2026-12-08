@@ -1,0 +1,265 @@
+\section{Bracketing and interpolation inside an n-cube}
+\label{sec:interp}
+
+The selection step decides from the $\ncorn$ corner values whether an n-cube is bracketing, and assigns to it one point that represents the solution inside it.
+Two rules are used; they are referred to by the polynomial order of the local model of $\vf$.
+Constraints are left out of this section ($\ncon=0$) and added in Section~\ref{sec:constraints}.
+
+\subsection{Order 0: sign condition}
+\label{sec:interp_order0}
+
+Let $f_i^{(\alpha)}=f_i(\vx^{(\alpha)})$ denote the value of the $i$th equation at corner $\alpha$.
+The n-cube is retained if every component takes non-positive and non-negative values on the corners,
+\begin{equation}
+  \min_{\alpha} f_i^{(\alpha)} \le 0 \le \max_{\alpha} f_i^{(\alpha)} \qquad \text{for all } i=1,\dots,\neqn ,
+  \label{eq:order0}
+\end{equation}
+and its representative point is the centre, $\vxistar=\vzero$.
+Condition~\eqref{eq:order0} is necessary for the multilinear interpolant of the corner values to vanish in the n-cube, because the values of that interpolant lie between the smallest and the largest corner value.
+For $\neqn\ge2$ it is not sufficient: the sets $f_i=0$ may all cross the n-cube without a common point.
+
+This is the ``safe selection'' of \cite{Bachrathy2012}.
+It retains n-cubes that the linear model of Section~\ref{sec:interp_order1} rejects, among them the ones that contain thin, tentacle-like parts of $\sol$ and the ones in which the model is poor because the initial grid is coarse.
+The price is a larger number of retained n-cubes, hence more function evaluations, and a point error that is bounded only by half of the diagonal of the n-cube.
+
+\subsection{Order 1: hyperplane fit in closed form}
+\label{sec:interp_order1}
+
+\paragraph{Assumption}
+Inside the n-cube every component is replaced by a linear model in the local coordinate,
+\begin{equation}
+  f_i(\vxi) \approx \fbar_i + \vg_i^{\T}\vxi = \fbar_i + \sum_{j=1}^{\npar} g_{ij}\,\xi_j , \qquad i=1,\dots,\neqn .
+  \label{eq:linmodel}
+\end{equation}
+All formulas of this subsection are exact for this model and approximate for $\vf$; the approximation error is the subject of Sections~\ref{sec:interp_orders} and \ref{sec:adaptive_indicators}.
+
+\paragraph{Design matrix}
+Requiring~\eqref{eq:linmodel} at the $\ncorn$ corners gives, for one component $i$,
+\begin{equation}
+  \mT\,\vtheta_i = \vphi_i ,
+  \label{eq:design}
+\end{equation}
+with
+\begin{equation}
+  \mT =
+  \begin{bmatrix}
+    \xi^{(1)}_1 & \cdots & \xi^{(1)}_{\npar} & 1\\
+    \vdots & & \vdots & \vdots\\
+    \xi^{(\ncorn)}_1 & \cdots & \xi^{(\ncorn)}_{\npar} & 1
+  \end{bmatrix}
+  \in\R^{\ncorn\times(\npar+1)}, \quad
+  \vtheta_i=\begin{bmatrix}\vg_i\\ \fbar_i\end{bmatrix}, \quad
+  \vphi_i=\begin{bmatrix} f_i^{(1)}\\ \vdots\\ f_i^{(\ncorn)}\end{bmatrix} .
+  \label{eq:design_T}
+\end{equation}
+The first $\npar$ columns of $\mT$ contain the corner coordinates $\xi^{(\alpha)}_j=\pm1$, the last column is constant.
+There are $\ncorn$ equations for $\npar+1$ unknowns; the system is square for $\npar=1$ and over-determined for $\npar\ge2$, and it is solved in the least-squares sense,
+\begin{equation}
+  \vtheta_i = \arg\min_{\vtheta}\norm{\mT\vtheta-\vphi_i}_2^2 = \left(\mT^{\T}\mT\right)^{-1}\mT^{\T}\vphi_i .
+  \label{eq:lsq}
+\end{equation}
+
+\paragraph{Orthogonality of the columns}
+The corners are all sign combinations, so a sum over the corners is a sum over $\xi_1=\pm1,\dots,\xi_{\npar}=\pm1$ independently.
+The entries of $\mT^{\T}\mT$ are therefore, for $j\ne l$,
+\begin{align}
+  \sum_{\alpha=1}^{\ncorn}\xi^{(\alpha)}_j\,\xi^{(\alpha)}_j &= \sum_{\alpha=1}^{\ncorn} 1 = \ncorn , \label{eq:orth1}\\
+  \sum_{\alpha=1}^{\ncorn}\xi^{(\alpha)}_j\,\xi^{(\alpha)}_l &= 2^{\npar-2}\Bigl(\sum_{\xi_j=\pm1}\xi_j\Bigr)\Bigl(\sum_{\xi_l=\pm1}\xi_l\Bigr) = 0 , \label{eq:orth2}\\
+  \sum_{\alpha=1}^{\ncorn}\xi^{(\alpha)}_j\cdot 1 &= 2^{\npar-1}\sum_{\xi_j=\pm1}\xi_j = 0 , \label{eq:orth3}\\
+  \sum_{\alpha=1}^{\ncorn}1\cdot 1 &= \ncorn . \label{eq:orth4}
+\end{align}
+Hence
+\begin{equation}
+  \mT^{\T}\mT = \ncorn\,\mI_{\npar+1}, \qquad
+  \mT^{+} = \left(\mT^{\T}\mT\right)^{-1}\mT^{\T} = \frac{1}{\ncorn}\,\mT^{\T} .
+  \label{eq:pinv}
+\end{equation}
+The pseudoinverse depends on $\npar$ only; it is the same for every n-cube and needs no matrix inversion.
+
+\paragraph{Mean value and gradient}
+Substituting~\eqref{eq:pinv} into~\eqref{eq:lsq} and reading the result row by row,
+\begin{align}
+  \fbar_i &= \frac{1}{\ncorn}\sum_{\alpha=1}^{\ncorn} f_i^{(\alpha)} , \label{eq:fbar}\\
+  g_{ij} &= \frac{1}{\ncorn}\sum_{\alpha=1}^{\ncorn}\xi^{(\alpha)}_j\,f_i^{(\alpha)}
+          = \frac12\Biggl(\frac{1}{2^{\npar-1}}\sum_{\alpha:\,\xi^{(\alpha)}_j=1} f_i^{(\alpha)}
+                         -\frac{1}{2^{\npar-1}}\sum_{\alpha:\,\xi^{(\alpha)}_j=-1} f_i^{(\alpha)}\Biggr) . \label{eq:grad}
+\end{align}
+The constant of the model is the mean of the corner values.
+The $j$th gradient component is half of the difference between the mean values on the two opposite faces $\xi_j=1$ and $\xi_j=-1$, which are a distance $2$ apart in $\vxi$.
+The cost per n-cube and component is $\ncorn(\npar+1)$ additions with signs, and no multiplication apart from the scaling.
+
+The products $\prod_{j\in S}\xi_j$ over all subsets $S\subseteq\{1,\dots,\npar\}$ are mutually orthogonal on the corners by the argument of~\eqref{eq:orth2}, and they span $\R^{\ncorn}$.
+The fit~\eqref{eq:fbar}--\eqref{eq:grad} is the projection of $\vphi_i$ onto the members with $\abs{S}\le1$; its residual consists of the mixed terms $\abs{S}\ge2$ and satisfies
+\begin{equation}
+  \norm{\mT\vtheta_i-\vphi_i}_2^2 = \norm{\vphi_i}_2^2 - \ncorn\left(\fbar_i^{\,2}+\norm{\vg_i}_2^2\right) .
+  \label{eq:residual_parseval}
+\end{equation}
+This residual is used as an error indicator in Section~\ref{sec:adaptive_indicators}.
+
+\paragraph{Solution point closest to the centre}
+Collect the fitted quantities of the $\neqn$ components,
+\begin{equation}
+  \mG = \begin{bmatrix}\vg_1 & \cdots & \vg_{\neqn}\end{bmatrix}\in\R^{\npar\times\neqn}, \qquad
+  \vfbar = \begin{bmatrix}\fbar_1 & \cdots & \fbar_{\neqn}\end{bmatrix}^{\T}\in\R^{\neqn} .
+\end{equation}
+The zero set of the model~\eqref{eq:linmodel} is
+\begin{equation}
+  \man = \left\{\vxi\in\R^{\npar} \;:\; \vfbar+\mG^{\T}\vxi=\vzero\right\} ,
+  \label{eq:fitman}
+\end{equation}
+which is an affine subspace of dimension $\npar-\neqn$ if $\rank\mG=\neqn$.
+For $\neqn<\npar$ it has infinitely many points, and the n-cube is represented by the one closest to its centre,
+\begin{equation}
+  \vxistar = \arg\min_{\vxi}\ \tfrac12\,\vxi^{\T}\vxi \quad\text{subject to}\quad \vfbar+\mG^{\T}\vxi=\vzero .
+\end{equation}
+With the Lagrangian $L(\vxi,\bm{\lambda})=\tfrac12\vxi^{\T}\vxi+\bm{\lambda}^{\T}(\vfbar+\mG^{\T}\vxi)$ the stationarity conditions are
+\begin{align}
+  \frac{\partial L}{\partial\vxi} &= \vxi+\mG\bm{\lambda}=\vzero \quad\Rightarrow\quad \vxi=-\mG\bm{\lambda} , \\
+  \frac{\partial L}{\partial\bm{\lambda}} &= \vfbar+\mG^{\T}\vxi=\vzero \quad\Rightarrow\quad \vfbar-\mG^{\T}\mG\,\bm{\lambda}=\vzero
+  \quad\Rightarrow\quad \bm{\lambda}=\left(\mG^{\T}\mG\right)^{-1}\vfbar ,
+\end{align}
+and therefore
+\begin{equation}
+  \vxistar = -\mG\left(\mG^{\T}\mG\right)^{-1}\vfbar .
+  \label{eq:xistar}
+\end{equation}
+The point $\vxistar$ lies in $\range\mG$, i.e.\ the vector from the centre to $\vxistar$ is normal to $\man$.
+Two special cases: for one equation, $\vxistar=-\fbar_1\,\vg_1/\norm{\vg_1}_2^2$; for $\neqn=\npar$, $\vxistar=-\mG^{-\T}\vfbar$, which is one Newton step from the centre with the fitted Jacobian $\mG^{\T}$.
+The distance is measured in $\vxi$, i.e.\ every parameter is scaled by the edge length of the n-cube; this makes the choice of the point independent of the physical units of the parameters.
+
+The Julia implementation builds $\mT$ with the constant column $-1$ instead of $+1$.
+The orthogonality relations~\eqref{eq:orth1}--\eqref{eq:orth4} are unchanged; the last coefficient becomes $-\fbar_i$, and~\eqref{eq:xistar} is evaluated as $\mG(\mG^{\T}\mG)^{-1}(-\vfbar)$.
+% CODE: T11pinvmaker (last row -1, scaled by 1/2^N); fit_hyperplane!: As = -fbar, ns = G, posinterp = a*((a'a)\d).
+
+\paragraph{Physical coordinates and gradient scaling}
+By~\eqref{eq:xi_map} the point and the tangent space are mapped to the parameter space as
+\begin{equation}
+  \vxstar = \vxc+\tfrac12\,\mH\,\vxistar , \qquad\text{i.e.}\qquad
+  x^{*}_j = x_j^{(i_j)}\,\frac{1-\xi^{*}_j}{2} + x_j^{(i_j+s_j)}\,\frac{1+\xi^{*}_j}{2} .
+  \label{eq:xstar}
+\end{equation}
+Since $\partial\xi_j/\partial x_j = 2/h_j$, the chain rule applied to~\eqref{eq:linmodel} gives the gradient with respect to the parameters,
+\begin{equation}
+  \frac{\partial f_i}{\partial x_j} \approx \frac{g_{ij}}{h_j/2} , \qquad
+  \mA = \left(2\,\mH^{-1}\mG\right)^{\T}\in\R^{\neqn\times\npar} ,
+  \label{eq:physgrad}
+\end{equation}
+where row $i$ of $\mA$ is the estimate of $\nabla_{\vx}f_i$ in the n-cube.
+The rows of $\mA$ span the normal space of the manifold at $\vxstar$; they are used for the curved rendering in Section~\ref{sec:connection_bezier}.
+
+\paragraph{Rank-deficient case}
+Eq.~\eqref{eq:xistar} requires $\rank\mG=\neqn$.
+The rank is deficient if a fitted gradient vanishes or if the gradients are linearly dependent.
+A vanishing gradient does not require a constant function: by~\eqref{eq:grad}, $\vg_i=\vzero$ whenever the corner values of $f_i$ contain mixed terms only, e.g.\ the pattern $(+,-,-,+)$ of $f=\xi_1\xi_2$ on a square, which occurs at a transversal self-intersection of a curve through the cube centre.
+In this case the linear model has no zero set of the expected dimension.
+The implementation tests $\rank(\mG^{\T}\mG)=\neqn$ and otherwise rejects the n-cube by placing $\vxistar$ far outside it.
+A rejected n-cube is not refined; the piece of $\sol$ lost in this way is recovered by the neighbour check of Section~\ref{sec:neighbours} from the adjacent bracketing n-cubes, at a finer level on which the n-cubes are no longer symmetric with respect to the singular point.
+
+\begin{figure}[t]
+  \centering
+  % SOURCE: figures/src/fig03_hyperplane_fit.jl
+  \figplaceholder{55mm}{Fig.~3 placeholder: hyperplane fit in a square and in a cube}
+  \caption{Hyperplane fit of Section~\ref{sec:interp_order1} in a square ($\npar=2$) and in a cube ($\npar=3$): corner values, zero set $\man$ of the fitted model, the point $\vxistar$ closest to the centre, and the normal direction $\vg$.}
+  \label{fig:hyperplane}
+\end{figure}
+
+\subsection{Acceptance region}
+\label{sec:interp_accept}
+
+The n-cube is accepted as bracketing if the interpolated point is in the n-cube or close to it,
+\begin{equation}
+  \norm{\vxistar}_p \le 1+\tol , \qquad \norm{\vxi}_p=\Bigl(\sum_{j=1}^{\npar}\abs{\xi_j}^p\Bigr)^{1/p} ,
+  \label{eq:accept}
+\end{equation}
+with a norm exponent $p$ and a tolerance $\tol\ge0$.
+For $p\to\infty$ the accepted region is the n-cube scaled by $1+\tol$; for finite $p$ it is the inscribed superellipsoid, which reaches $(1+\tol)$ on the coordinate axes and $(1+\tol)\,\npar^{-1/p}$ per coordinate along the diagonals.
+The implementation uses $p=20$ and $\tol=0.5$ as defaults.
+% CODE: filter!(nc -> norm(nc.posinterp.p, normp) < 1.0 + ncubetolerance, ncubes), normp = 20, ncubetolerance = 0.5 (strict inequality).
+
+\paragraph{Why $\tol>0$ is needed}
+The point $\vxistar$ is the point of $\man$ closest to the centre, not a point of $\man$ inside the n-cube.
+The manifold may cross the n-cube near a corner at a shallow angle so that $\man$ intersects the n-cube while its closest point to the centre lies outside (Fig.~\ref{fig:accept}).
+With $\tol=0$ and $p=\infty$ such an n-cube would be rejected, and its neighbour, in which the same piece appears only marginally, may be rejected as well.
+
+For one equation the required tolerance follows in closed form.
+The model $\fbar+\vg^{\T}\vxi$ takes the values $\fbar\pm\norm{\vg}_1$ at its extremal corners, so $\man$ intersects the n-cube if and only if
+\begin{equation}
+  \abs{\fbar}\le\norm{\vg}_1 .
+  \label{eq:plane_cuts_cube}
+\end{equation}
+With $\vxistar=-\fbar\,\vg/\norm{\vg}_2^2$ this gives the bounds
+\begin{align}
+  \norm{\vxistar}_2 &=\frac{\abs{\fbar}}{\norm{\vg}_2}\le\frac{\norm{\vg}_1}{\norm{\vg}_2}\le\sqrt{\npar} , \label{eq:accept_bound2}\\
+  \norm{\vxistar}_\infty &=\frac{\abs{\fbar}\,\norm{\vg}_\infty}{\norm{\vg}_2^2}\le\frac{\norm{\vg}_1\norm{\vg}_\infty}{\norm{\vg}_2^2}\le\frac{1+\sqrt{\npar}}{2} . \label{eq:accept_boundinf}
+\end{align}
+The first bound is attained for $\abs{g_1}=\dots=\abs{g_{\npar}}$, when $\man$ passes through a corner.
+The second is attained for $\vg\propto(1,t,\dots,t)$ with $t=1/(1+\sqrt{\npar})$: for a fixed largest component and a fixed sum of the remaining ones, $\norm{\vg}_2$ is smallest when the remaining components are equal, and the maximum over $t$ of $(1+(\npar-1)t)/(1+(\npar-1)t^2)$ is at $(\npar-1)t^2+2t-1=0$.
+Consequently, for $\neqn=1$ every n-cube that is cut by its own fitted hyperplane is accepted by~\eqref{eq:accept} if
+\begin{equation}
+  p=2,\ \ \tol=\sqrt{\npar}-1 \qquad\text{or}\qquad p=\infty,\ \ \tol=\tfrac12\left(\sqrt{\npar}-1\right) ,
+  \label{eq:tol_limits}
+\end{equation}
+and neither tolerance can be lowered without losing this property, since the bounds~\eqref{eq:accept_bound2} and~\eqref{eq:accept_boundinf} are attained.
+For $\neqn>1$ the Euclidean limit remains a sufficient choice, because the closest point of $\man$ to the centre is not farther than any point of $\man$ in the n-cube, and the latter is within $\sqrt{\npar}$.
+The region $\norm{\vxistar}_2\le\sqrt{\npar}$ is the ball through the corners of the n-cube.
+
+\paragraph{Cost of a generous limit}
+With $\tol>0$ the acceptance regions of neighbouring n-cubes overlap.
+A piece of $\sol$ close to a common face is then accepted in both n-cubes, and each of them is refined.
+The consequences are additional function evaluations, and pairs of nearly coincident points that produce short spurious segments in the connection step (Sections~\ref{sec:connection_graph} and \ref{sec:reconstruction}).
+There are two ways to set the limit: the smallest one that loses no cut n-cube, Eq.~\eqref{eq:tol_limits}, or a generous one combined with a later filtering of the duplicates.
+% TODO(measure): number of bracketing n-cubes and of lost pieces as a function of (p, tol) on the test set; recommend a default.
+
+\begin{figure}[t]
+  \centering
+  % SOURCE: figures/src/fig04_acceptance_region.jl
+  \figplaceholder{50mm}{Fig.~4 placeholder: three crossings of a square, one with $\vxistar$ outside}
+  \caption{Acceptance region~\eqref{eq:accept}. Three positions of the fitted line relative to a square: $\vxistar$ inside the n-cube; $\vxistar$ outside while the line still cuts the n-cube near a corner; the line outside the n-cube. The dashed contour is the limit $\norm{\vxi}_p=1+\tol$.}
+  \label{fig:accept}
+\end{figure}
+
+\subsection{Order 2: quadratic fit on a halo stencil}
+\label{sec:interp_order2}
+
+A quadratic model of one component,
+\begin{equation}
+  f_i(\vxi)\approx a_i+\bm{b}_i^{\T}\vxi+\tfrac12\,\vxi^{\T}\bm{Q}_i\,\vxi , \qquad \bm{Q}_i=\bm{Q}_i^{\T} ,
+  \label{eq:quadmodel}
+\end{equation}
+has $(\npar+1)(\npar+2)/2$ coefficients.
+The corners of the n-cube cannot determine them: $\xi_j^2=1$ at every corner, so the columns of the design matrix that belong to $\xi_j^2$ coincide with the constant column.
+The stencil is therefore extended by one layer of neighbouring n-cubes to the $4^{\npar}$ grid points
+\begin{equation}
+  \vxi\in\{-3,-1,1,3\}^{\npar} ,
+\end{equation}
+and the coefficients are obtained by a least-squares fit on this halo stencil.
+The zero of the quadratic model closest to the centre has no closed form; it is computed by a few Newton steps started from the order-1 point~\eqref{eq:xistar}.
+
+The stencil contains $4^{\npar}-2^{\npar}$ points outside the n-cube.
+Part of them are corners of neighbouring bracketing n-cubes and are already stored, the rest has to be evaluated for the fit only.
+% TODO(measure): fraction of halo points that are new evaluations, for n = 2, 3, 4.
+% TODO(check): the plan argues with ill-conditioning in higher n. On the full product stencil the columns
+%   1, xi_j, xi_j^2 - 5, xi_j*xi_l are mutually orthogonal, so the fit itself is well conditioned;
+%   the conditioning argument has to be made for the Newton solve or for incomplete stencils, or dropped.
+
+The gain has to be judged against the use of the points.
+If the points are joined by straight segments, a segment between two exact points of a curve with curvature $\kappa$ at a distance $h$ deviates from the curve by $\kappa h^2/8$ to leading order (assumption: smooth curve, $\kappa h\ll1$), independently of the accuracy of the end points.
+An alternative that keeps the $\ncorn$-point stencil is to repeat the order-1 step: refine the n-cube once more and apply~\eqref{eq:xistar} to the children.
+% TODO(measure): error and evaluations of order 2 versus one additional order-1 refinement (Section 3.5).
+
+\subsection{Comparison of the orders}
+\label{sec:interp_orders}
+
+% PLAN: 1D sketch of a bracketing interval with its neighbours: order-0 estimate (midpoint), linear estimate,
+%   quadratic/cubic estimates from the halo points.
+% PLAN: measured error-versus-cube-size slopes of orders 0, 1, 2 on a transcendental test problem with known
+%   solution; state the initial grid, the number of refinements, p and tol, and the sensitivity to one more refinement.
+% TODO(measure): no convergence order is stated in the text before this measurement exists.
+
+\begin{figure}[t]
+  \centering
+  % SOURCE: figures/src/fig05_interpolation_orders.jl
+  \figplaceholder{50mm}{Fig.~5 placeholder: 1D sketch of order 0/1/2 estimates; error versus cube size}
+  \caption{Left: estimates of the root in a bracketing interval from the model of order 0, 1 and 2. Right: measured error of the interpolated points as a function of the cube size $h$ for the three orders.}
+  \label{fig:orders}
+\end{figure}

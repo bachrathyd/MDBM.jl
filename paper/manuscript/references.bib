@@ -1,0 +1,299 @@
+% References of the manuscript.
+% Every entry was checked on 2026-12-08 against the Crossref record of its DOI
+% (https://api.crossref.org/works/<doi>) unless a different source is named in a comment.
+% An entry that could not be verified carries  note = {UNVERIFIED}  and is listed in
+% paper/notes/unverified_references.md.
+
+% --- MDBM -------------------------------------------------------------------
+
+% Crossref gives the first page only; the page range 81-86 is from the paper itself.
+@article{Bachrathy2012,
+  author  = {Bachrathy, D{\'a}niel and St{\'e}p{\'a}n, G{\'a}bor},
+  title   = {Bisection method in higher dimensions and the efficiency number},
+  journal = {Periodica Polytechnica Mechanical Engineering},
+  year    = {2012},
+  volume  = {56},
+  number  = {2},
+  pages   = {81--86},
+  doi     = {10.3311/pp.me.2012-2.01}
+}
+
+% --- interval methods -------------------------------------------------------
+
+% Software; no DOI. Authors from the LICENSE.md of the repository ("Copyright (c) 2014 David P. Sanders and
+% Luis Benet"); version 0.7.2 and its release date (2026-06-24) from Project.toml and the GitHub releases.
+@misc{SandersBenetIRF,
+  author       = {Sanders, David P. and Benet, Luis},
+  title        = {{IntervalRootFinding.jl}},
+  howpublished = {\url{https://github.com/JuliaIntervals/IntervalRootFinding.jl}},
+  year         = {2026},
+  note         = {Julia package, version 0.7.2}
+}
+
+@article{Jaulin1993,
+  author  = {Jaulin, Luc and Walter, Eric},
+  title   = {Set inversion via interval analysis for nonlinear bounded-error estimation},
+  journal = {Automatica},
+  year    = {1993},
+  volume  = {29},
+  number  = {4},
+  pages   = {1053--1064},
+  doi     = {10.1016/0005-1098(93)90106-4}
+}
+
+@article{Chabert2009,
+  author  = {Chabert, Gilles and Jaulin, Luc},
+  title   = {Contractor programming},
+  journal = {Artificial Intelligence},
+  year    = {2009},
+  volume  = {173},
+  number  = {11},
+  pages   = {1079--1100},
+  doi     = {10.1016/j.artint.2009.03.002}
+}
+
+@book{Moore2009,
+  author    = {Moore, Ramon E. and Kearfott, R. Baker and Cloud, Michael J.},
+  title     = {Introduction to Interval Analysis},
+  publisher = {Society for Industrial and Applied Mathematics},
+  year      = {2009},
+  doi       = {10.1137/1.9780898717716}
+}
+
+% --- isosurface extraction --------------------------------------------------
+
+@article{Lorensen1987,
+  author  = {Lorensen, William E. and Cline, Harvey E.},
+  title   = {Marching cubes: A high resolution {3D} surface construction algorithm},
+  journal = {ACM SIGGRAPH Computer Graphics},
+  year    = {1987},
+  volume  = {21},
+  number  = {4},
+  pages   = {163--169},
+  doi     = {10.1145/37402.37422}
+}
+
+@article{Ju2002,
+  author  = {Ju, Tao and Losasso, Frank and Schaefer, Scott and Warren, Joe},
+  title   = {Dual contouring of {H}ermite data},
+  journal = {ACM Transactions on Graphics},
+  year    = {2002},
+  volume  = {21},
+  number  = {3},
+  pages   = {339--346},
+  doi     = {10.1145/566654.566586}
+}
+
+@article{Bhaniramka2004,
+  author  = {Bhaniramka, P. and Wenger, R. and Crawfis, R.},
+  title   = {Isosurface construction in any dimension using convex hulls},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  year    = {2004},
+  volume  = {10},
+  number  = {2},
+  pages   = {130--141},
+  doi     = {10.1109/TVCG.2004.1260765}
+}
+
+% --- continuation -----------------------------------------------------------
+
+% Journal reference for AUTO (the AUTO manuals are technical reports without DOI).
+@article{Doedel1991,
+  author  = {Doedel, Eusebius and Keller, Herbert B. and Kernevez, Jean Pierre},
+  title   = {Numerical analysis and control of bifurcation problems ({I}): Bifurcation in finite dimensions},
+  journal = {International Journal of Bifurcation and Chaos},
+  year    = {1991},
+  volume  = {1},
+  number  = {3},
+  pages   = {493--520},
+  doi     = {10.1142/S0218127491000397}
+}
+
+@article{Dhooge2003,
+  author  = {Dhooge, A. and Govaerts, W. and Kuznetsov, Yu. A.},
+  title   = {{MATCONT}: A {MATLAB} package for numerical bifurcation analysis of {ODEs}},
+  journal = {ACM Transactions on Mathematical Software},
+  year    = {2003},
+  volume  = {29},
+  number  = {2},
+  pages   = {141--164},
+  doi     = {10.1145/779359.779362}
+}
+
+@article{Engelborghs2002,
+  author  = {Engelborghs, K. and Luzyanina, T. and Roose, D.},
+  title   = {Numerical bifurcation analysis of delay differential equations using {DDE-BIFTOOL}},
+  journal = {ACM Transactions on Mathematical Software},
+  year    = {2002},
+  volume  = {28},
+  number  = {1},
+  pages   = {1--21},
+  doi     = {10.1145/513001.513002}
+}
+
+@book{Dankowicz2013,
+  author    = {Dankowicz, Harry and Schilder, Frank},
+  title     = {Recipes for Continuation},
+  publisher = {Society for Industrial and Applied Mathematics},
+  address   = {Philadelphia},
+  year      = {2013},
+  doi       = {10.1137/1.9781611972573}
+}
+
+% No Crossref record; data from the CITATION.bib of the BifurcationKit.jl repository (HAL id hal-02902346).
+@misc{Veltz2020,
+  author       = {Veltz, Romain},
+  title        = {{BifurcationKit.jl}},
+  howpublished = {Inria Sophia-Antipolis, HAL hal-02902346, \url{https://hal.archives-ouvertes.fr/hal-02902346}},
+  year         = {2020}
+}
+
+@article{Henderson2002,
+  author  = {Henderson, Michael E.},
+  title   = {Multiple parameter continuation: Computing implicitly defined $k$-manifolds},
+  journal = {International Journal of Bifurcation and Chaos},
+  year    = {2002},
+  volume  = {12},
+  number  = {3},
+  pages   = {451--476},
+  doi     = {10.1142/S0218127402004498}
+}
+
+@book{Allgower1990,
+  author    = {Allgower, Eugene L. and Georg, Kurt},
+  title     = {Numerical Continuation Methods},
+  series    = {Springer Series in Computational Mathematics},
+  publisher = {Springer},
+  address   = {Berlin, Heidelberg},
+  year      = {1990},
+  doi       = {10.1007/978-3-642-61257-2}
+}
+
+@article{Allgower1985,
+  author  = {Allgower, Eugene L. and Schmidt, Phillip H.},
+  title   = {An algorithm for piecewise-linear approximation of an implicitly defined manifold},
+  journal = {SIAM Journal on Numerical Analysis},
+  year    = {1985},
+  volume  = {22},
+  number  = {2},
+  pages   = {322--346},
+  doi     = {10.1137/0722020}
+}
+
+% --- subdivision ------------------------------------------------------------
+
+% Crossref and OpenAlex list M. Dellnitz only; the co-authors O. Schuetze and S. Sertl are from the
+% Semantic Scholar record of the DOI (the publisher page refused automated access).
+@article{Dellnitz2002,
+  author  = {Dellnitz, M. and Sch{\"u}tze, O. and Sertl, S.},
+  title   = {Finding zeros by multilevel subdivision techniques},
+  journal = {IMA Journal of Numerical Analysis},
+  year    = {2002},
+  volume  = {22},
+  number  = {2},
+  pages   = {167--185},
+  doi     = {10.1093/imanum/22.2.167}
+}
+
+@incollection{Dellnitz2001,
+  author    = {Dellnitz, Michael and Froyland, Gary and Junge, Oliver},
+  title     = {The algorithms behind {GAIO} --- Set oriented numerical methods for dynamical systems},
+  booktitle = {Ergodic Theory, Analysis, and Efficient Simulation of Dynamical Systems},
+  editor    = {Fiedler, Bernold},
+  publisher = {Springer},
+  address   = {Berlin, Heidelberg},
+  year      = {2001},
+  pages     = {145--174},
+  doi       = {10.1007/978-3-642-56589-2_7}
+}
+
+@book{Hsu1987,
+  author    = {Hsu, C. S.},
+  title     = {Cell-to-Cell Mapping},
+  series    = {Applied Mathematical Sciences},
+  publisher = {Springer},
+  address   = {New York},
+  year      = {1987},
+  doi       = {10.1007/978-1-4757-3892-6}
+}
+
+% --- homotopy continuation --------------------------------------------------
+
+@book{Sommese2005,
+  author    = {Sommese, Andrew J. and Wampler, Charles W.},
+  title     = {The Numerical Solution of Systems of Polynomials Arising in Engineering and Science},
+  publisher = {World Scientific},
+  year      = {2005},
+  doi       = {10.1142/5763}
+}
+
+@incollection{Breiding2018,
+  author    = {Breiding, Paul and Timme, Sascha},
+  title     = {{HomotopyContinuation.jl}: A package for homotopy continuation in {J}ulia},
+  booktitle = {Mathematical Software -- ICMS 2018},
+  editor    = {Davenport, James H. and Kauers, Manuel and Labahn, George and Urban, Josef},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2018},
+  pages     = {458--465},
+  doi       = {10.1007/978-3-319-96418-8_54}
+}
+
+% --- grid-based root finding ------------------------------------------------
+
+@article{ChuecaDiez2025,
+  author  = {Chueca-D{\'i}ez, Fernando and Ga{\~n}{\'a}n-Calvo, Alfonso M.},
+  title   = {A fast numerical algorithm for finding all real solutions to a system of {N} nonlinear equations in a finite domain},
+  journal = {Numerical Algorithms},
+  year    = {2025},
+  volume  = {99},
+  number  = {3},
+  pages   = {1111--1125},
+  doi     = {10.1007/s11075-024-01908-7}
+}
+
+% The Crossref reference list of this paper contains 10.3311/pp.me.2012-2.01 (it cites the 2012 MDBM paper).
+@article{Razbani2015,
+  author  = {Razbani, M. A.},
+  title   = {Global root bracketing method with adaptive mesh refinement},
+  journal = {Applied Mathematics and Computation},
+  year    = {2015},
+  volume  = {268},
+  pages   = {628--635},
+  doi     = {10.1016/j.amc.2015.06.121}
+}
+
+% --- applications, tools ----------------------------------------------------
+
+@book{Insperger2011,
+  author    = {Insperger, Tam{\'a}s and St{\'e}p{\'a}n, G{\'a}bor},
+  title     = {Semi-Discretization for Time-Delay Systems: Stability and Engineering Applications},
+  series    = {Applied Mathematical Sciences},
+  publisher = {Springer},
+  address   = {New York},
+  year      = {2011},
+  doi       = {10.1007/978-1-4614-0335-7}
+}
+
+@article{Farin1986,
+  author  = {Farin, Gerald},
+  title   = {Triangular {B}ernstein--{B}{\'e}zier patches},
+  journal = {Computer Aided Geometric Design},
+  year    = {1986},
+  volume  = {3},
+  number  = {2},
+  pages   = {83--127},
+  doi     = {10.1016/0167-8396(86)90016-6}
+}
+
+@article{Bezanson2017,
+  author  = {Bezanson, Jeff and Edelman, Alan and Karpinski, Stefan and Shah, Viral B.},
+  title   = {Julia: A fresh approach to numerical computing},
+  journal = {SIAM Review},
+  year    = {2017},
+  volume  = {59},
+  number  = {1},
+  pages   = {65--98},
+  doi     = {10.1137/141000671}
+}

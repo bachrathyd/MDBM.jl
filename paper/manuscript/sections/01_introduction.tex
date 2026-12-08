@@ -1,0 +1,127 @@
+\section{Introduction}
+\label{sec:intro}
+
+Many engineering problems lead to a system of $\neqn$ nonlinear equations in $\npar > \neqn$ parameters, whose solution set is a curve or a surface in the parameter space.
+A typical case is the stability chart of a linear time-delay system with characteristic function $D(\lambda;p_1,p_2)$.
+On the stability boundary a characteristic root is $\lambda = \mathrm{i}\omega$, hence
+\begin{equation}
+  \operatorname{Re} D(\mathrm{i}\omega;p_1,p_2) = 0, \qquad
+  \operatorname{Im} D(\mathrm{i}\omega;p_1,p_2) = 0 ,
+  \label{eq:intro_dcurve}
+\end{equation}
+which are $\neqn=2$ equations for the $\npar=3$ unknowns $(p_1,p_2,\omega)$.
+The solution is a set of curves in the three-dimensional space $(p_1,p_2,\omega)$; its projection to the plane $(p_1,p_2)$ is the chart (Fig.~\ref{fig:motivation}).
+The curves are usually disconnected, their number is not known in advance, and closed loops occur.
+For time-periodic delay systems, such as the models behind the stability lobe diagrams of machining chatter, there is no closed-form $D$: the function to be zeroed is, for example, $\abs{\mu_1}-1$, where $\mu_1$ is the critical eigenvalue of a monodromy matrix approximated by semi-discretization \cite{Insperger2011}.
+Such a function is expensive, it is available only as the output of a numerical procedure, and its derivatives are not available.
+
+\begin{figure}[t]
+  \centering
+  % SOURCE: figures/src/fig01_motivation_delay_chart.jl
+  \figplaceholder{55mm}{Fig.~1 placeholder: delay stability chart as a curve in $(p_1,p_2,\omega)$ and its projection}
+  \caption{Motivation. Stability boundary of a delayed system as the solution of Eq.~\eqref{eq:intro_dcurve}: a curve in the space $(p_1,p_2,\omega)$ ($\npar=3$, $\neqn=2$) and its projection to the parameter plane $(p_1,p_2)$.}
+  \label{fig:motivation}
+\end{figure}
+
+The multi-dimensional bisection method (MDBM) was introduced for this class of problems in \cite{Bachrathy2012}.
+That paper describes the idea in words (initial grid, selection of the bracketing n-cubes, halving, continuation through the neighbours at the end) and characterises the cost by the box-counting dimension of the evaluated points.
+It contains no formula for the interpolation inside an n-cube, no treatment of constraints, no connection algorithm, and the refinement is uniform.
+The present paper supplies these parts and extends the method by an adaptive refinement and by a reconstruction of the manifold that works on n-cubes of mixed size.
+
+\subsection{State of the art}
+\label{sec:intro_sota}
+
+The methods that compute solution sets of nonlinear systems are grouped below by what they require from the function.
+Table~\ref{tab:comparison} collects the properties used in the comparison.
+
+\paragraph{Interval branch-and-prune}
+Interval methods bisect a box and discard the parts on which an interval extension of the function excludes zero; examples are set inversion via interval analysis (SIVIA) \cite{Jaulin1993}, contractor programming as in IBEX \cite{Chabert2009}, and IntervalRootFinding.jl by D.~P.~Sanders and L.~Benet \cite{SandersBenetIRF}.
+They give guaranteed enclosures of the solution set \cite{Moore2009}.
+They need the function as code that can be evaluated in interval arithmetic, and the Newton and Krawczyk contractors need it to be differentiable.
+They cannot handle noisy or uncertain function values, or values that result from a black-box iteration or from a measurement.
+
+\paragraph{Isosurface extraction}
+Marching cubes \cite{Lorensen1987} and its octree variants triangulate the level set of a scalar field sampled on a grid.
+Dual contouring \cite{Ju2002} places one vertex per cell and reproduces sharp features, but needs Hermite data, i.e.\ the gradient at the edge crossings.
+The construction of \cite{Bhaniramka2004} extends the case tables to any dimension.
+All of them treat one scalar equation ($\neqn=1$), and the field is sampled on the complete grid.
+
+\paragraph{Continuation}
+Predictor--corrector continuation follows a solution branch from a known point using the Jacobian; established packages are AUTO \cite{Doedel1991}, MatCont \cite{Dhooge2003}, DDE-BIFTOOL \cite{Engelborghs2002}, COCO \cite{Dankowicz2013} and BifurcationKit.jl \cite{Veltz2020}.
+Multiple-parameter continuation covers manifolds of dimension larger than one \cite{Henderson2002}.
+Piecewise-linear (simplicial) continuation \cite{Allgower1985,Allgower1990} needs function values only.
+The cost of continuation scales with the size of the solution set and not with the volume of the parameter space, so the dimension $\npar$ may be very large.
+A starting point on every component is required, and components that are not connected to a known branch (isolas) are not found.
+
+\paragraph{Subdivision}
+The closest relative of MDBM is the multilevel subdivision technique of Dellnitz, Sch\"utze and Sertl \cite{Dellnitz2002}, which finds all zeros of a smooth map $\R^{\npar}\to\R^{\npar}$ in a compact region: an iteration scheme for the zero is regarded as a dynamical system, and the boxes that cannot contain its fixed points are discarded by the subdivision algorithms of GAIO \cite{Dellnitz2001}.
+Cell mapping \cite{Hsu1987} is the related discretisation of the state space.
+The selection of a box there relies on images of test points under the iteration scheme; in MDBM it relies on the signs and on a linear fit of the function values on the corners, and the target is a manifold of dimension $\npar-\neqn \ge 0$.
+
+\paragraph{Homotopy continuation}
+For polynomial systems, homotopy continuation computes all isolated complex solutions \cite{Sommese2005,Breiding2018}.
+It needs the polynomial form of the equations.
+
+\paragraph{Grid-based root finding}
+Chueca-D\'iez and Ga\~n\'an-Calvo \cite{ChuecaDiez2025} locate all real solutions of $\npar$ equations in $\npar$ unknowns on a discretised domain and refine them by Newton--Raphson iteration.
+Razbani \cite{Razbani2015} brackets all real roots of a univariate function by an adaptive mesh refinement.
+Both address isolated roots.
+
+\begin{table}[tp]
+  \centering
+  \linespread{1}\footnotesize
+  \caption{Requirements and capabilities of the method families. ``Start point'': a point on (or near) each component must be supplied. ``Isolas'': components not connected to a known one are found without user input. ``$\neqn>1$'': solution sets of codimension larger than one. ``Black box'': only point values of the function are used. ``Guarantee'': the result is a proven enclosure.}
+  \label{tab:comparison}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\centering\arraybackslash}p{0.07\linewidth}c>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\centering\arraybackslash}p{0.09\linewidth}@{}}
+    \toprule
+    Family & Deriv\-atives & Start point & Isolas & $\neqn>1$ & Black box & Guar\-antee \\
+    \midrule
+    Interval branch-and-prune \cite{Jaulin1993,Chabert2009,SandersBenetIRF}
+      & for the contractors & no & yes & yes & no (interval-evaluable code) & yes \\
+    Isosurface extraction \cite{Lorensen1987,Ju2002,Bhaniramka2004}
+      & no; Hermite data in \cite{Ju2002} & no & yes$^{\mathrm{a}}$ & no & yes, on the full grid & no \\
+    Predictor--corrector continuation \cite{Doedel1991,Dhooge2003,Engelborghs2002,Dankowicz2013,Veltz2020,Henderson2002}
+      & yes & yes & no & yes & no (smooth, Jacobian) & no \\
+    Piecewise-linear continuation \cite{Allgower1985,Allgower1990}
+      & no & yes & no & yes & yes & no \\
+    Multilevel subdivision \cite{Dellnitz2002,Dellnitz2001}
+      & in the iteration scheme & no & yes & $\neqn=\npar$ & no (iteration scheme) & no \\
+    Homotopy continuation \cite{Sommese2005,Breiding2018}
+      & yes & no & yes & isolated solutions & no (polynomials) & no$^{\mathrm{b}}$ \\
+    Grid-based root finding \cite{ChuecaDiez2025,Razbani2015}
+      & in the Newton step of \cite{ChuecaDiez2025} & no & yes$^{\mathrm{a}}$ & $\neqn=\npar$ & \cite{Razbani2015}: yes & no \\
+    MDBM \cite{Bachrathy2012}, this paper
+      & no & no & yes$^{\mathrm{a}}$ & yes & yes & no \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  \parbox{\linewidth}{\footnotesize
+  $^{\mathrm{a}}$ If the component is resolved by the (initial) grid.\quad
+  $^{\mathrm{b}}$ All isolated solutions are found with probability one; this is not an enclosure.}
+\end{table}
+
+\subsection{Scope}
+\label{sec:intro_scope}
+
+The intended use of MDBM is delimited as follows.
+\begin{itemize}
+  \item The method is intended for functions that are expensive per point. For cheap functions a brute-force evaluation on the full grid may compete, although MDBM usually still needs less time.
+  % TODO(measure): support "usually still needs less time" by the benchmark of Section 9 or remove it.
+  \item It is intended for solution sets of dimension one or two (possibly three) in $\npar \lesssim 5$--$6$ parameters. Beyond that the memory needed for the n-cubes and for the stored function values is the limit.
+  \item It is not intended for isolated points in a high-dimensional space, for which Newton-type or swarm methods are appropriate, and not for continuation problems in very high dimension (a curve in $\R^{1000}$).
+  \item For curves and surfaces a lost piece of the solution can always be recovered through its neighbours. For isolated points it cannot.
+  \item The function is a black box: it may contain iterations and eigenvalue computations, and it may return noisy or measured data. No derivatives are used.
+  \item The method is a sign-change detector, not a root finder. Jumps and poles (e.g.\ $1/x$) are detected too, and they can be filtered afterwards.
+\end{itemize}
+
+\subsection{Contributions}
+\label{sec:intro_contrib}
+
+\begin{enumerate}
+  \item An adaptive refinement with n-cubes of mixed size, with error indicators computed from the stored function values and a selection rule that keeps the error distribution balanced (Section~\ref{sec:adaptive}).
+  \item A simplicial reconstruction of the manifold inside each n-cube from the face hierarchy of the cube, independent of the neighbour graph (Section~\ref{sec:reconstruction}).
+  \item The complete formulation of the parts of the method that \cite{Bachrathy2012} gives in words only: the closed-form linear fit and the acceptance test (Section~\ref{sec:interp}), the neighbour continuation strategies (Section~\ref{sec:neighbours}), inequality constraints (Section~\ref{sec:constraints}), and the connection and curved rendering of the point cloud (Section~\ref{sec:connection}).
+  \item An open-source Julia package with memoized, batched and threaded function evaluation and a prediction of the cost of the next refinement step (Section~\ref{sec:implementation}).
+\end{enumerate}

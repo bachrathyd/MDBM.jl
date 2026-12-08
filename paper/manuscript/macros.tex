@@ -1,0 +1,65 @@
+% Notation of the manuscript. Change a symbol here, not in the sections.
+
+% --- dimensions -------------------------------------------------------------
+\newcommand{\npar}{n}                 % number of parameters (dimension of the parameter space)
+\newcommand{\neqn}{m}                 % number of equations
+\newcommand{\ncon}{k}                 % number of constraints
+\newcommand{\nact}{k_{\mathrm{a}}}    % number of active (pinned) constraints in a cube
+\newcommand{\ddim}{d}                 % dimension of the solution set, d = n - m
+\newcommand{\ncorn}{2^{\npar}}        % number of corners of an n-cube
+
+% --- sets and spaces --------------------------------------------------------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\dom}{\Omega}             % examined box in the parameter space
+\newcommand{\sol}{\mathcal{S}}        % solution set
+\newcommand{\man}{\mathcal{M}}        % fitted (linear) manifold of a cube
+
+% --- vectors and matrices ---------------------------------------------------
+\newcommand{\vx}{\bm{x}}              % physical parameter vector
+\newcommand{\vxc}{\bm{x}_{\mathrm{c}}}% centre of an n-cube
+\newcommand{\vxi}{\bm{\xi}}           % local coordinate in [-1,1]^n
+\newcommand{\vxistar}{\bm{\xi}^{*}}   % interpolated solution point (local)
+\newcommand{\vxstar}{\bm{x}^{*}}      % interpolated solution point (physical)
+\newcommand{\vf}{\bm{f}}              % equations
+\newcommand{\vc}{\bm{c}}              % constraints
+\newcommand{\vfbar}{\bar{\bm{f}}}     % mean of the corner values
+\newcommand{\fbar}{\bar{f}}
+\newcommand{\cbar}{\bar{c}}
+\newcommand{\vg}{\bm{g}}              % fitted gradient in local coordinates
+\newcommand{\mG}{\bm{G}}              % [g_1 ... g_m], n x m
+\newcommand{\mT}{\bm{T}}              % design matrix, 2^n x (n+1)
+\newcommand{\mH}{\bm{H}}              % diag(h_1,...,h_n)
+\newcommand{\mI}{\bm{I}}
+\newcommand{\mA}{\bm{A}}              % m x n matrix of physical gradients (rows)
+\newcommand{\mP}{\bm{P}}              % tangent projector
+\newcommand{\mPi}{\bm{\Pi}}           % normal projector
+\newcommand{\vphi}{\bm{\varphi}}      % vector of the 2^n corner values of one component
+\newcommand{\vtheta}{\bm{\theta}}     % coefficients of the linear model
+\newcommand{\vh}{\bm{h}}              % edge lengths of an n-cube
+\newcommand{\vp}{\bm{p}}              % vertex of a simplex (solution point)
+\newcommand{\vv}{\bm{v}}              % tangent vector
+\newcommand{\vb}{\bm{b}}              % Bezier control point
+\newcommand{\ve}{\bm{e}}              % error vector
+\newcommand{\vone}{\bm{1}}
+\newcommand{\vzero}{\bm{0}}
+
+% --- scalars ----------------------------------------------------------------
+\newcommand{\tol}{\varepsilon}        % acceptance tolerance of the interpolated point
+\newcommand{\Dhat}{\hat{D}}           % running box-counting dimension
+
+% --- operators --------------------------------------------------------------
+\newcommand{\T}{\mathsf{T}}           % transpose
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\range}{range}
+
+% --- figure placeholder -----------------------------------------------------
+% \figplaceholder{height}{text shown in the box}
+\newcommand{\figplaceholder}[2]{%
+  \setlength{\fboxsep}{0pt}%
+  \fbox{\parbox[c][#1][c]{0.9\linewidth}{\centering\footnotesize #2}}}

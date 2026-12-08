@@ -1,0 +1,76 @@
+\section{Implementation}
+\label{sec:implementation}
+
+% STATUS: skeleton. The package is written in Julia \cite{Bezanson2017}; version, name and repository are fixed
+% at release (plan, phase P9). No timing is stated before the benchmarks exist.
+
+The method is implemented in the Julia language \cite{Bezanson2017}.
+% PLAN (section lead): package name and version, repository, licence, supported Julia versions; one sentence each on
+%   range extension, stepwise continuation of the iterations, contour levels and periodic axes (software-only
+%   features, cf. plan Section 2, items 19-20).
+
+\subsection{Memoization and storage}
+\label{sec:impl_storage}
+
+% PLAN: every grid point is a corner of up to 2^n n-cubes, so function values are stored and looked up by the
+%   integer grid coordinate; f and c in separate caches; f is requested at the corners of every n-cube that is not
+%   entirely infeasible, missing points are queued and evaluated as one batch.
+% PLAN: three back-ends behind one interface: sorted vector (binary search, merge on batch insert), hash map,
+%   linear 2^n-tree with Morton keys and level. The same structure answers the n-cube queries of Sections 4, 6-8
+%   (duplicate test, neighbours, face cache).
+% PLAN: timing table: lookup, batch insert, neighbour query for 10^4 ... 10^7 points.
+% TODO(measure): the table; decide whether the tree is kept.
+
+\subsection{Batched and threaded evaluation}
+\label{sec:impl_batch}
+
+% PLAN: each stage (initial grid, refinement, neighbour sweep) collects its new points and evaluates them
+%   (i) in a threaded loop over the user function, which must then be thread-safe, or (ii) by one call of a
+%   user-supplied vectorized function (e.g. one GPU kernel launch per stage).
+% PLAN: consequence for the neighbour check schedule (Section 4.2): batch size per sweep.
+% TODO(measure): scaling with the number of threads for an expensive f.
+
+\subsection{Running box-counting dimension and time prediction}
+\label{sec:impl_prediction}
+
+% PLAN: lead-in: the user needs to know before starting a refinement step whether it will finish in acceptable
+%   time and memory.
+
+Let $N_r$ be the number of bracketing n-cubes (or of evaluated points) after refinement step $r$.
+In \cite{Bachrathy2012} the box-counting dimension of the solution set and of the evaluated points is defined by the limit of $\log N_r/\log 2^{r}$.
+Its running estimate from two consecutive steps of a uniform refinement is
+\begin{equation}
+  \Dhat_r = \log_2\frac{N_r}{N_{r-1}} ,
+  \label{eq:Dhat}
+\end{equation}
+and the next step is predicted by assuming that the estimate persists,
+\begin{equation}
+  N_{r+1} \approx N_r\,2^{\Dhat_r} = \frac{N_r^{2}}{N_{r-1}} , \qquad
+  t_{r+1} \approx t_r\,2^{\Dhat_r} ,
+  \label{eq:prediction}
+\end{equation}
+where $t_r$ is the run time of step $r$.
+For the bracketing n-cubes of a smooth manifold the box-counting dimension is $\ddim=\npar-\neqn$, and~\eqref{eq:prediction} tends to the fixed factor $2^{\npar-\neqn}$ per step.
+For a fractal solution set the box-counting dimension exceeds the topological dimension \cite{Bachrathy2012}, and the fixed factor underestimates the cost.
+% NOTE: the plan writes D_k, N_k, t_k; the step index is r here because k is the number of constraints.
+% PLAN: decide whether t_r is the time of step r or the cumulative time (the MATLAB code uses the cumulative time
+%   with the fixed factor 2^{n-m}); separate estimates for n-cubes and for evaluated points; adaptive refinement:
+%   which N enters; optional time or evaluation limit that stops before a step.
+% PLAN: predicted versus measured time and point count, smooth case and fractal case (Mandelbrot), in Fig. 14.
+% TODO(measure): prediction error.
+
+\begin{figure}[t]
+  \centering
+  % SOURCE: figures/src/fig14_storage_time_prediction.jl
+  \figplaceholder{55mm}{Fig.~14 placeholder: storage benchmark; predicted versus measured time}
+  \caption{Left: time of lookup, batch insertion and neighbour query for the storage back-ends as a function of the number of stored points. Right: predicted and measured run time and number of evaluated points per refinement step for a smooth and for a fractal solution set.}
+  \label{fig:implementation}
+\end{figure}
+
+\subsection{Type-stable design and user interface}
+\label{sec:impl_api}
+
+% PLAN: dimensions n, m, k as type parameters, static arrays for the 2^n-corner operations, the pseudoinverse
+%   T^T/2^n generated once per n; options struct instead of keyword lists.
+% PLAN: user interface in about ten lines of code (problem definition, solve, points, simplices, plot).
+% TODO: listing after the interface of the new package is frozen.

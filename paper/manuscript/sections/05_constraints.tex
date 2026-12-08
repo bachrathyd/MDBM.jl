@@ -1,0 +1,88 @@
+\section{Constraints}
+\label{sec:constraints}
+
+The constraints $\vc(\vx)\ge\vzero$ of Eq.~\eqref{eq:solset} restrict the solution to a part of $\dom$.
+Evaluating $\vf$ only inside the feasible region saves function evaluations, and the manifold has to end on the boundary $c_l=0$ and not at the last grid point inside it.
+
+\subsection{Three classes of n-cubes}
+\label{sec:constraints_classes}
+
+Let $c_l^{(\alpha)}$ be the value of the $l$th constraint at corner $\alpha$.
+With respect to one constraint an n-cube belongs to one of three classes (Fig.~\ref{fig:constraints}).
+\begin{description}
+  \item[Infeasible:] $c_l^{(\alpha)}<0$ at all corners. The n-cube is discarded without fitting $\vf$. If this holds for all n-cubes that share a grid point, $\vf$ is not needed at that point.
+  \item[Feasible:] $c_l^{(\alpha)}>0$ at all corners. The constraint is ignored and the n-cube is treated as in Section~\ref{sec:interp}.
+  \item[Mixed:] both signs (or zero) occur. The constraint is \emph{active} in the n-cube and is appended to the equations.
+\end{description}
+The classification uses the corner signs only, i.e.\ it assumes that the boundary $c_l=0$ does not enter and leave the n-cube between the corners.
+
+In a mixed n-cube the constraint is fitted by the same linear model as the equations, Eqs.~\eqref{eq:fbar}--\eqref{eq:grad}, which gives $\cbar_l$ and $\vg^{c}_l$.
+With $\nact$ active constraints, listed in the index set $\mathcal{A}$, the augmented quantities are
+\begin{equation}
+  \tilde{\mG} = \begin{bmatrix}\vg_1 & \cdots & \vg_{\neqn} & \vg^{c}_{l}\ (l\in\mathcal{A})\end{bmatrix}\in\R^{\npar\times(\neqn+\nact)}, \ \
+  \tilde{\bm{f}} = \begin{bmatrix}\vfbar \\ \cbar_{l}\ (l\in\mathcal{A})\end{bmatrix}\in\R^{\neqn+\nact},
+  \label{eq:augmented}
+\end{equation}
+and the point of the n-cube is
+\begin{equation}
+  \vxistar = -\tilde{\mG}\bigl(\tilde{\mG}^{\T}\tilde{\mG}\bigr)^{-1}\tilde{\bm{f}} ,
+  \label{eq:xistar_c}
+\end{equation}
+followed by the acceptance test~\eqref{eq:accept}.
+The point satisfies $\vf=\vzero$ and $c_l=0$, $l\in\mathcal{A}$, in the linear model: it is pinned to the constraint boundary.
+The solution in the mixed n-cubes has dimension $\ddim-\nact$; for a curve and one active constraint it is the end point of the curve on $c_l=0$, for a surface it is its boundary curve.
+
+Without pinning, a mixed n-cube would either be discarded, so that the manifold ends one n-cube before the boundary, or be treated as feasible, so that its point may lie on the infeasible side.
+In both cases the end of the manifold follows the grid in a zig-zag pattern; with~\eqref{eq:xistar_c} it lies on the fitted boundary.
+
+\begin{figure}[t]
+  \centering
+  % SOURCE: figures/src/fig07_constraints.jl
+  \figplaceholder{55mm}{Fig.~7 placeholder: constraint classes; zig-zag versus pinned edge; over-constrained corner}
+  \caption{Constraints. Left: infeasible, feasible and mixed n-cubes along a constraint boundary $c=0$. Middle: end of a solution curve without pinning (zig-zag) and with the active constraint appended to the equations (pinned). Right: an n-cube at the intersection of two constraint boundaries with more active constraints than free dimensions.}
+  \label{fig:constraints}
+\end{figure}
+
+\subsection{Several constraints}
+\label{sec:constraints_several}
+
+Several constraints can be passed to the algorithm in two ways.
+
+\paragraph{Scalar minimum}
+The single function $c(\vx)=\min_l c_l(\vx)$ describes the same feasible region.
+It is not differentiable where two constraints are equal, which is exactly at the corners of the region.
+The linear model~\eqref{eq:linmodel} of a function with a kink inside the n-cube is poor, and the fitted boundary cuts the corner of the region.
+
+\paragraph{Vector of constraints}
+With $\vc\in\R^{\ncon}$ each constraint is classified and fitted separately.
+An n-cube is discarded if any constraint is infeasible in it, and every active constraint is pinned by~\eqref{eq:augmented}.
+At a corner of the feasible region two smooth boundaries are active in the same n-cube and the point is placed on their intersection.
+
+\paragraph{Over-constrained n-cubes}
+Eq.~\eqref{eq:xistar_c} requires $\rank\tilde{\mG}=\neqn+\nact$, hence
+\begin{equation}
+  \nact \le \npar-\neqn .
+  \label{eq:nact_limit}
+\end{equation}
+If more constraints are mixed in an n-cube than~\eqref{eq:nact_limit} allows, a subset has to be chosen.
+The candidate rule is to keep the $\npar-\neqn$ constraints whose fitted boundary is closest to the cube centre, i.e.\ those with the smallest
+\begin{equation}
+  \delta_l = \frac{\abs{\cbar_l}}{\norm{\vg^{c}_l}_2} ,
+  \label{eq:constraint_rank}
+\end{equation}
+which is the distance of the hyperplane $\cbar_l+\vg^{c\,\T}_l\vxi=0$ from the centre in the local coordinate.
+% TODO(measure): test this rule on the two-sphere-with-box-walls problem; compare with (i) the joint solution of f and c
+%   accepted only inside the n-cube, else the f-only point if it is on the feasible side (MATLAB rule), (ii) dropping the n-cube.
+% CODE: fit_hyperplane! guards the appending of a constraint by `length(As) <= N`; `As` has the fixed length m + k,
+%   so the guard does not depend on the n-cube: for m + k <= n all mixed constraints are pinned, for m + k > n none is.
+
+\subsection{Constraint-only problems}
+\label{sec:constraints_only}
+
+For $\neqn=0$ the solution set~\eqref{eq:solset} is a region of dimension $\npar$, e.g.\ the stable region of a dynamical system with characteristic roots $\lambda_q$, given by $c(\vx)=-\max_q\operatorname{Re}\lambda_q(\vx)\ge0$, which may consist of several islands.
+The classes of Section~\ref{sec:constraints_classes} apply unchanged: infeasible n-cubes are discarded, feasible ones are kept with the centre as their point ($\tilde{\mG}$ is empty and $\vxistar=\vzero$), and mixed ones are pinned to the boundary by~\eqref{eq:xistar_c}.
+The result is the set of n-cubes that covers the region, together with points and normals on its boundary.
+
+Under uniform refinement every feasible n-cube is halved in every step although nothing is to be resolved in the interior, so the number of n-cubes grows with the $\npar$-dimensional volume of the region.
+This case motivates the adaptive refinement of Section~\ref{sec:adaptive}, in which the feasible n-cubes of the interior can stay coarse while the mixed ones are refined.
+% TODO(measure): evaluations, uniform versus adaptive, on the two-delay stability example with islands (Appendix A2).

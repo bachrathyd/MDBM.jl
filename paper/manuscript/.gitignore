@@ -1,0 +1,22 @@
+# LaTeX build products
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.lof
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.spl
+*.synctex.gz
+*.synctex(busy)
+*.toc
+*.xdv
+*-blx.bib
+# the PDF is a build product; remove this line to keep it under version control
+main.pdf

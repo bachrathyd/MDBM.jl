@@ -1,0 +1,80 @@
+\section{Simplicial reconstruction inside the n-cubes}
+\label{sec:reconstruction}
+
+% STATUS: skeleton. The construction that is fixed by the present code (interpsubcubesolution!, PositionTree,
+% extract_paths) is written out; everything that depends on experiments E1-E3 of the plan is a PLAN comment.
+
+\subsection{Why the neighbour graph fails for mixed sizes}
+\label{sec:recon_why}
+
+% PLAN: a large n-cube with 2^{n-1} small neighbours across one face: its single point would have to be joined
+%   to several points; 4-cycles no longer exist around an (n-2)-face shared by n-cubes of different size;
+%   one figure panel (part of Fig. 13). Conclusion: the connection must be built inside each n-cube from data that
+%   both sides of a face compute identically.
+
+\subsection{Face hierarchy}
+\label{sec:recon_faces}
+
+% PLAN: lead-in: the hyperplane fit of Section 3.2 needs only the corner values of a cube of any dimension,
+%   so it applies unchanged to the faces of a bracketing n-cube; no new function evaluation.
+
+An n-cube has $2^{q}\binom{\npar}{q}$ faces of dimension $\npar-q$, each obtained by fixing $q$ coordinates at $\xi_j=\pm1$.
+On a face with the set $F$ of free coordinates, $\abs{F}=\npar-q$, the fit of Section~\ref{sec:interp_order1} is applied to the $2^{\npar-q}$ corner values of the face in the free coordinates,
+\begin{equation}
+  \vxi^{*}_{F} = -\mG_F\left(\mG_F^{\T}\mG_F\right)^{-1}\vfbar_F , \qquad \mG_F\in\R^{(\npar-q)\times\neqn} ,
+  \label{eq:face_point}
+\end{equation}
+and the fixed coordinates keep their values $\pm1$.
+The point is accepted by the test~\eqref{eq:accept}.
+The recursion starts from the n-cube ($q=0$), descends from an accepted face to its sub-faces, and stops at the faces of dimension $\neqn$, on which the linear model has a single zero: a point of the manifold on that face.
+% CODE: interpsubcubesolution!: T11pinvmaker(Val(Nfree)) per face; recursion while Nfree > Nf; the acceptance norm is
+%   taken over all n coordinates including the fixed +-1 ones; active constraints are not counted in the stop rule.
+% PLAN: the gradients fitted on a face are confined to the face; they are not used further (state why).
+% PLAN: faces of dimension below m cannot carry a point generically; remark on m = 0 and on active constraints.
+
+\subsection{Simplices from chains of faces}
+\label{sec:recon_simplices}
+
+% PLAN: a chain  cube > (n-1)-face > ... > m-face  of accepted points has d + 1 = n - m + 1 members and is one
+%   d-simplex of the reconstruction. Curve (d = 1): segments from the cube point to the points on its (n-1)-faces.
+%   Surface (d = 2): triangles cube point - face point - edge point. The chains are the root-to-leaf paths of the
+%   tree of accepted points (PositionTree / extract_paths in the code).
+% PLAN: branching: a cube with more than two accepted face points (curve) yields the extra segments automatically.
+% PLAN: key figure (Fig. 12): line in a square, surface in a cube, tesseract schematic, with cube-level,
+%   face-level and edge-level points.
+% TODO(measure): number of simplices and run time against the classic connection of Section 6.
+
+\begin{figure}[t]
+  \centering
+  % SOURCE: figures/src/fig12_face_hierarchy.jl
+  \figplaceholder{60mm}{Fig.~12 placeholder: face hierarchy and simplices in a square, a cube and a tesseract schematic}
+  \caption{Face hierarchy and the resulting simplices: a curve in a square (cube point and edge points, two segments), a surface in a cube (cube point, face points, edge points, triangles), and the schematic of the hierarchy for $\npar=4$.}
+  \label{fig:facehierarchy}
+\end{figure}
+
+\subsection{Shared faces and mixed sizes}
+\label{sec:recon_shared}
+
+% PLAN: a face shared by two equal-size n-cubes has the same corner values from both sides, hence the same face
+%   point: computed once and cached under the key (corner index, size, mask of fixed coordinates).
+% PLAN: coarse-fine face: the coarse face point and the fine face points differ (hanging faces). Options to be
+%   compared in experiment E1: (i) leave the gap, (ii) the coarse side adopts the fine face points,
+%   (iii) enforce the 2:1 rule and split the coarse face. The text follows the outcome.
+% TODO(measure): gap versus cube size; pay-off of the face cache in n = 3, 4.
+
+\subsection{Artefacts}
+\label{sec:recon_artefacts}
+
+% PLAN: an accepted point outside its n-cube gives a hair-like spur in this reconstruction (instead of the loop
+%   of the classic graph); filtering rule and how to tell a spur from a true branch; sharp corners (|x| - y);
+%   two neighbouring n-cubes that both accept a point near a common corner (experiment E2: merge / join / keep).
+% PLAN: comparison with the neighbour graph across levels (experiment E3).
+% TODO(measure): spur and loop counts, segment-length statistics on the circle, branching and corner problems.
+
+\begin{figure}[t]
+  \centering
+  % SOURCE: figures/src/fig13_mixed_size_reconstruction.jl
+  \figplaceholder{55mm}{Fig.~13 placeholder: mixed-size reconstruction, branching, spur artefact}
+  \caption{Reconstruction on n-cubes of mixed size: a coarse--fine interface with hanging faces, a branching point, and a spur caused by an accepted point outside its n-cube.}
+  \label{fig:mixedrecon}
+\end{figure}
